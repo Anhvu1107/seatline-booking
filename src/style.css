@@ -169,3 +169,58 @@ h1 {
     gap: 14px;
   }
 }
+
+.showtimes {
+  display: flex;
+  gap: 9px;
+}
+.showtimes button {
+  padding: 9px 18px;
+}
+.showtimes button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.showtimes small {
+  font-weight: 400;
+}
+.notice,
+.collision {
+  background: var(--tint);
+  padding: 14px 18px;
+  border-radius: 12px;
+  color: var(--accent);
+}
+.collision {
+  color: #ffbe80;
+}
+.intro {
+  padding: 6px 0;
+}
+@media (max-width: 600px) {
+  .showtimes button {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px;
+  }
+  .showtimes small {
+    font-size: 11px;
+  }
+  .hall {
+    padding: 14px 5px;
+  }
+  .seatrow {
+    gap: 3px;
+  }
+  .legend {
+    margin-top: 11px;
+  }
+  .screen {
+    margin-bottom: 17px;
+  }
+  .ticket .poster {
+    height: 112px;
+  }
+}

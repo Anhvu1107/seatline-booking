@@ -8,13 +8,35 @@ import {
   Sparkles,
   CheckCircle2,
 } from "lucide-react";
-import { seats, rows, price, best, taken, report } from "./domain";
-export default function App({ state, send }: Props) {
-  const [pick, set] = useState<string[]>(["F6", "F7"]);
+import {
+  type Showtime,
+  defaultShow,
+  screenings,
+  forShow,
+  seats,
+  rows,
+  price,
+  best,
+  taken,
+  report,
+} from "./domain";
+export default function App({ state, send, saving }: Props) {
+  const [show, choose] = useState<Showtime>(defaultShow);
+  const [ticket, focus] = useState<string>();
+  function switchShow(next: Showtime) {
+    if (next === show) return;
+    choose(next);
+    set([]);
+    focus(undefined);
+  }
+  const [pick, set] = useState<string[]>(() =>
+    state.orders.length ? [] : ["F6", "F7"],
+  );
   const [count, group] = useState(2);
-  const unavailable = taken(state);
+  const unavailable = taken(state, show);
+  const conflicts = pick.filter((id) => unavailable.has(id));
   const selected = pick.filter((id) => !unavailable.has(id));
-  const options = best(state, count);
+  const options = best(state, count, show);
   return (
     <main className="stack">
       <header className="spread">
@@ -47,6 +69,23 @@ export default function App({ state, send }: Props) {
           </button>
         </div>
       </div>
+      <div className="showtimes" aria-label="Performance times">
+        {screenings.map((time) => (
+          <button
+            key={time}
+            aria-pressed={time === show}
+            onClick={() => switchShow(time)}
+          >
+            {time} <small>{report(state, time).available} seats</small>
+          </button>
+        ))}
+      </div>
+      {conflicts.length > 0 && (
+        <div className="collision spread" role="alert">
+          No longer available · {conflicts.join(", ")}. Review the whole group.
+          <button onClick={() => set([])}>Clear selection</button>
+        </div>
+      )}
       <div className="layout">
         <section className="panel hall">
           <div className="screen">SCREEN</div>
@@ -100,7 +139,7 @@ export default function App({ state, send }: Props) {
           <hr />
           <div className="spread">
             <small>Showtime</small>
-            <b>Fri 18 Dec · 19:30</b>
+            <b>Fri 18 Dec · {show}</b>
           </div>
           <div className="spread">
             <small>Seats ({selected.length}/6)</small>
@@ -113,29 +152,73 @@ export default function App({ state, send }: Props) {
           </div>
           <button
             className="primary"
-            disabled={!selected.length}
+            disabled={saving || !selected.length || !!conflicts.length}
             onClick={async () => {
-              if (await send({ type: "reserve", seats: selected })) set([]);
+              if (await send({ type: "reserve", show, seats: selected })) {
+                set([]);
+                focus(selected[0]);
+              }
             }}
           >
             Reserve seats <ArrowRight />
           </button>
           <small className="row">
             <Armchair size={16} />
-            {report(state).available} open seats · No payment
+            {report(state, show).available} open seats · No payment
           </small>
         </aside>
       </div>
-      {state.orders.map((o) => (
+      {ticket && forShow(state, show).some((o) => o.seats.includes(ticket)) && (
+        <div role="status" className="notice">
+          Reservation confirmed for {show}. Your receipt is below.
+        </div>
+      )}
+      {forShow(state, show).map((o) => (
         <section key={o.id} className="panel spread">
           <b className="row">
             <CheckCircle2 />
             Confirmed · {o.id}
           </b>
           <span>
-            {o.seats.join(", ")} · ${o.total}
+            {show} · {o.seats.join(", ")} · ${o.total}
           </span>
-          <button onClick={() => send({ type: "cancel", id: o.id })}>
+          <a
+            className="button"
+            download={o.id + ".txt"}
+            href={
+              "data:text/plain;charset=utf-8," +
+              encodeURIComponent(
+                [
+                  "Atlas Cinema • Demo receipt",
+                  o.id,
+                  "Orbital • Hall 04",
+                  "Fri 18 Dec · " + show,
+                  "Seats: " + o.seats.join(", "),
+                  "Total: $" + o.total,
+                  "Sample reservation only",
+                ].join("\n"),
+              )
+            }
+          >
+            Receipt
+          </a>
+          <button
+            disabled={saving}
+            onClick={() => {
+              if (
+                confirm(
+                  "Cancel " +
+                    o.id +
+                    " at " +
+                    show +
+                    " and release " +
+                    o.seats.join(", ") +
+                    "?",
+                )
+              )
+                void send({ type: "cancel", id: o.id });
+            }}
+          >
             Cancel booking
           </button>
         </section>

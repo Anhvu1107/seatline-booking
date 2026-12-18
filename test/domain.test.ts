@@ -27,3 +27,20 @@ test("duplicate seats are rejected", () =>
   assert.throws(() =>
     d.apply(d.initial, { type: "reserve", seats: ["A1", "A1"] }, 2),
   ));
+
+test("stored snapshots reject malformed state", () => {
+  assert.ok(d.savedState.safeParse(d.initial).success);
+  assert.equal(d.savedState.safeParse({}).success, false);
+});
+
+test("the same chair can be sold independently for different screenings", () => {
+  const s = d.apply(
+    d.initial,
+    { type: "reserve", show: "16:30", seats: ["A3"] },
+    1,
+  );
+  const next = d.apply(s, { type: "reserve", show: "19:30", seats: ["A3"] }, 2);
+  assert.equal(d.report(next, "16:30").available, 63);
+  assert.equal(d.report(next, "19:30").available, 63);
+  assert.equal(d.report(next, "22:30").available, 64);
+});
