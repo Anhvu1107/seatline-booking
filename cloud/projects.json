@@ -1,9 +1,0 @@
-[
-  {
-    "slug": "seatline-booking",
-    "name": "Seatline",
-    "key": "bookings",
-    "description": "An interactive cinema seat map with contiguous seat search, atomic reservations and cancellation.",
-    "source": "https://github.com/Anhvu1107/seatline-booking"
-  }
-]
