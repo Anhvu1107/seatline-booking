@@ -1,0 +1,10 @@
+import serve from "@fastify/static";
+import { resolve } from "node:path";
+import { createApi } from "./server.ts";
+const api = createApi(process.env.DB_PATH ?? "bookings.db");
+await api.register(serve, { root: resolve("dist") });
+const url = await api.listen({
+  port: Number(process.env.PORT ?? 3000),
+  host: "127.0.0.1",
+});
+console.log("Seatline is ready at " + url);
