@@ -1,0 +1,61 @@
+{
+  "resource": "/api/bookings",
+  "profile": "steady",
+  "recordedAt": "2026-12-18T05:20:19.502Z",
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+    "threads": 12,
+    "memoryGiB": 16
+  },
+  "warmup": 250,
+  "results": [
+    {
+      "scenario": "active",
+      "concurrency": 24,
+      "requests": 7128,
+      "statuses": {
+        "200": 7128
+      },
+      "durationMs": 10007.39,
+      "rps": 712.27,
+      "p50Ms": 3.39,
+      "p95Ms": 11.02,
+      "p99Ms": 13.3,
+      "maxMs": 18.2
+    },
+    {
+      "scenario": "disabled",
+      "concurrency": 24,
+      "requests": 7224,
+      "statuses": {
+        "200": 6923,
+        "401": 301
+      },
+      "durationMs": 10010.72,
+      "rps": 721.63,
+      "p50Ms": 3.63,
+      "p95Ms": 9.73,
+      "p99Ms": 11.48,
+      "maxMs": 15.57
+    },
+    {
+      "scenario": "re-enabled",
+      "concurrency": 24,
+      "requests": 7392,
+      "statuses": {
+        "200": 7084,
+        "401": 308
+      },
+      "durationMs": 10018.3,
+      "rps": 737.85,
+      "p50Ms": 3.32,
+      "p95Ms": 8.96,
+      "p99Ms": 10.52,
+      "maxMs": 14.16
+    }
+  ],
+  "committed": 115,
+  "verified": true
+}

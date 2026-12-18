@@ -1,3 +1,4 @@
+import { useCanEdit } from "./AccountPanel";
 import type { Props } from "./main";
 
 import { useState } from "react";
@@ -21,6 +22,7 @@ import {
   report,
 } from "./domain";
 export default function App({ state, send, saving }: Props) {
+  const readOnly = !useCanEdit();
   const [show, choose] = useState<Showtime>(defaultShow);
   const [ticket, focus] = useState<string>();
   function switchShow(next: Showtime) {
@@ -152,7 +154,9 @@ export default function App({ state, send, saving }: Props) {
           </div>
           <button
             className="primary"
-            disabled={saving || !selected.length || !!conflicts.length}
+            disabled={
+              readOnly || saving || !selected.length || !!conflicts.length
+            }
             onClick={async () => {
               if (await send({ type: "reserve", show, seats: selected })) {
                 set([]);
@@ -203,7 +207,7 @@ export default function App({ state, send, saving }: Props) {
             Receipt
           </a>
           <button
-            disabled={saving}
+            disabled={readOnly || saving}
             onClick={() => {
               if (
                 confirm(

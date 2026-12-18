@@ -1,3 +1,4 @@
+import { installAccess } from "./access.ts";
 import { createHash } from "node:crypto";
 import { defaultShow, screenings, preSold, seats, price } from "./domain.ts";
 import Fastify from "fastify";
@@ -32,6 +33,7 @@ export function createApi(file = ":memory:") {
   db.prepare(
     "INSERT OR IGNORE INTO bookings_history VALUES(0,'seed',?,CURRENT_TIMESTAMP)",
   ).run(JSON.stringify(initial));
+  const access = installAccess(api, db, resource);
   const latest = db.prepare(
     "SELECT version,snapshot FROM bookings_history ORDER BY version DESC LIMIT 1",
   );
@@ -102,6 +104,10 @@ export function createApi(file = ":memory:") {
     // Acquire the writer lock before reading. No I/O or await inside the transaction.
     db.exec("BEGIN IMMEDIATE");
     try {
+      const actor = access.current(req);
+      if (!actor || actor.role === "viewer")
+        return reply.code(403).send({ message: "Write access required." });
+      const receiptKey = actor.id + ":" + key;
       const current = read();
       // Look for a receipt before testing the revision so a retry still works after other writes.
       if (key) {
@@ -109,7 +115,7 @@ export function createApi(file = ":memory:") {
           .prepare(
             "SELECT fingerprint,version FROM bookings_receipts WHERE request_key=?",
           )
-          .get(key);
+          .get(receiptKey);
         if (receipt) {
           if (receipt.fingerprint !== fingerprint) {
             reply.code(409);
@@ -143,10 +149,11 @@ export function createApi(file = ":memory:") {
       else indexOrder(state.orders[0]);
       if (key)
         db.prepare("INSERT INTO bookings_receipts VALUES (?,?,?)").run(
-          key,
+          receiptKey,
           fingerprint,
           version + 1,
         );
+      access.audit(actor.username, action.type, "v" + (version + 1));
       db.exec("COMMIT");
       reply.header("Committed-Version", String(version + 1));
       return { version: version + 1, state };
@@ -154,5 +161,5 @@ export function createApi(file = ":memory:") {
       if (db.isTransaction) db.exec("ROLLBACK");
     }
   });
-  return api;
+  return Object.assign(api, { setupKey: access.setupKey });
 }
