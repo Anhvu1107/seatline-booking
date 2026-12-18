@@ -44,7 +44,9 @@ try {
       page.on("response", (r) => {
         if (r.status() >= 400) errors.push(r.url() + " " + r.status());
       });
-      await page.goto(process.env.DEMO_URL || local, { timeout: 30000 });
+      await page.goto(process.env.DEMO_URL || local + "/app.html", {
+        timeout: 30000,
+      });
       const button = (name) => page.getByRole("button", { name, exact: true });
       const label = (name) => page.getByLabel(name, { exact: true });
       const noOverflow = async () =>
@@ -151,7 +153,7 @@ try {
       const see = async (text) =>
         page.getByText(text, { exact: false }).first().waitFor();
       const second = await page.context().newPage();
-      await second.goto(local);
+      await second.goto(local + "/app.html");
       await second.locator("h1").waitFor();
       await second.getByRole("button", { name: "Best available" }).click();
       await click("Best available");

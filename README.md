@@ -4,13 +4,17 @@ An interactive cinema seat map with contiguous seat search, atomic reservations 
 
 [Run locally](#run-locally) · [CI results](https://github.com/Anhvu1107/seatline-booking/actions/workflows/check.yml) · [Business rules](src/domain.ts) · [API tests](test/api.test.ts)
 
+[![Public overview](docs/landing.png)](#run-locally)
+
+## Inside the workspace
+
 ![Seatline running with sample data](docs/preview.png)
 
 ## Simultaneous bookings
 
 Open two tabs, select the same seats at 19:30 and reserve from the first. The second tab will detect the conflict after synchronization. Try the same seats at 16:30, download a receipt and cancel only that reservation.
 
-Create an account with an email and password to get your own private workspace. Save a change, sign out, restart the server and sign in again. The same SQLite file retains your changes.
+Select the primary action on the overview to open the application, then create an account with an email and password to get your own private workspace. Save a change, sign out, restart the server and sign in again. The same SQLite file retains your changes.
 
 [Sign-in preview](docs/login.png) · [Workspace isolation tests](test/email.test.ts) · [Persistence check](test/restart.mjs)
 
@@ -74,6 +78,12 @@ Use **Team** to invite a Viewer, Editor or Admin by username. A teammate can sel
 ![Team and role controls](docs/team.png)
 
 </details>
+
+## Public overview
+
+The root page runs an interactive example with sample data in English and Vietnamese. It makes no session or data requests. Open the workspace through the primary button or visit /app.html directly. Existing sessions resume there. Sign-in, registration and writes stay on the application server.
+
+Run npm run build:overview to generate site-dist for static hosting. This build links to setup instructions and contains no sign-in form. After both builds, use npm run test:landing with CHROME_CHANNEL set to chrome to check layouts, language switching, sample calculations and navigation.
 
 ## Verify persistence
 
