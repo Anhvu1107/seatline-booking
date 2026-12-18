@@ -21,7 +21,8 @@ const vi = params.has("lang")
     navigator.language.startsWith("vi");
 const t = (en: string, vn: string) => (vi ? vn : en);
 document.documentElement.lang = t("en", "vi");
-const guide = "https://github.com/Anhvu1107/seatline-booking#run-locally";
+const source = "https://github.com/Anhvu1107/seatline-booking";
+const guide = source + "#run-locally";
 const publicPage = import.meta.env.MODE === "overview";
 const enter = publicPage ? guide : "./app.html";
 const flip = () => {
@@ -59,7 +60,7 @@ function Header() {
           >
             {t("VI", "EN")}
           </button>
-          <a className="sign" href={enter}>
+          <a className="sign" href={publicPage ? source : enter}>
             {publicPage ? t("Source", "Mã nguồn") : t("Sign in", "Đăng nhập")}
             <ArrowUpRight size={16} />
           </a>
@@ -75,7 +76,7 @@ function Foot() {
       <span>
         {t("Interactive preview · Sample data", "Xem thử · Dữ liệu mẫu")}
       </span>
-      <a href={guide}>
+      <a href={source}>
         GitHub <ArrowUpRight size={15} />
       </a>
     </footer>
@@ -96,9 +97,9 @@ function Landing() {
               {t("Cinema reservations", "Đặt vé rạp phim")}
             </div>
             <h1>
-              {t("Good seats.", "Ghế đẹp.")}
+              {t("Good seats.", "Ghế liền nhau.")}
               <br />
-              <em>{t("Together.", "Ngồi cùng.")}</em>
+              <em>{t("Together.", "Vui cùng nhau.")}</em>
             </h1>
             <p>
               {t(

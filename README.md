@@ -2,9 +2,9 @@
 
 An interactive cinema seat map with contiguous seat search, atomic reservations and cancellation.
 
-[Run locally](#run-locally) · [CI results](https://github.com/Anhvu1107/seatline-booking/actions/workflows/check.yml) · [Business rules](src/domain.ts) · [API tests](test/api.test.ts)
+[Explore Seatline](https://anhvu1107.github.io/seatline-booking/) · [Run locally](#run-locally) · [CI results](https://github.com/Anhvu1107/seatline-booking/actions/workflows/check.yml) · [Business rules](src/domain.ts) · [API tests](test/api.test.ts)
 
-[![Public overview](docs/landing.png)](#run-locally)
+[![Interactive Seatline overview](docs/landing.png)](https://anhvu1107.github.io/seatline-booking/)
 
 ## Inside the workspace
 
@@ -14,7 +14,7 @@ An interactive cinema seat map with contiguous seat search, atomic reservations 
 
 Open two tabs, select the same seats at 19:30 and reserve from the first. The second tab will detect the conflict after synchronization. Try the same seats at 16:30, download a receipt and cancel only that reservation.
 
-Select the primary action on the overview to open the application, then create an account with an email and password to get your own private workspace. Save a change, sign out, restart the server and sign in again. The same SQLite file retains your changes.
+When running locally, select the primary action on the overview to open the application, then create an account with an email and password to get your own private workspace. Save a change, sign out, restart the server and sign in again. The same SQLite file retains your changes.
 
 [Sign-in preview](docs/login.png) · [Workspace isolation tests](test/email.test.ts) · [Persistence check](test/restart.mjs)
 
